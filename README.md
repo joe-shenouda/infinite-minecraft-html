@@ -24,11 +24,14 @@ Check out the live demo [here](https://joe-shenouda.github.io/infinite-minecraft
 
 ## Features
 
-- Infinite, procedurally generated terrain
-- Smooth camera controls with WASD and pointer lock
-- Simple block placement and removal with mouse click
-- Adjustable render distance for performance optimization
+- Infinite, procedurally generated terrain with block textures generated in-page (no external texture URL)
+- Smooth camera controls with WASD and pointer lock; you spawn above an open spot in the terrain
+- Four block types to build with: grass, dirt, stone and wood (keys `1`–`4`, shown in the hotbar)
+- Left click places the selected block, right click removes one; `R` resets your saved edits
+- Edits are saved in `localStorage` and restored on the next visit
+- Adjustable render distance for performance optimization; chunk meshing stops at the chunk's highest block
 - Real-time chunk generation and disposal based on player position
+- Three.js r128, PointerLockControls and simplex-noise are vendored in `vendor/`, so the page runs offline without a CDN
 
 ## Installation
 
@@ -40,16 +43,22 @@ Check out the live demo [here](https://joe-shenouda.github.io/infinite-minecraft
    ```bash
    cd infinite-minecraft-html
    ```
-3. Open `index.html` in your web browser to start the application.
+3. Open `index.html` directly in your web browser (double-click it) or serve the folder with any static web server. No build step and no network connection are needed because the libraries live in `vendor/`.
 
 ## Usage
 
 - **Move**: Use `W`, `A`, `S`, `D` to move forward, left, backward, and right respectively.
 - **Look Around**: Click to lock the pointer and look around.
-- **Place Block**: Left-click to place a grass block.
+- **Select block**: Press `1` (grass), `2` (dirt), `3` (stone) or `4` (wood). The hotbar at the bottom shows the current block.
+- **Place Block**: Left-click to place the selected block.
 - **Remove Block**: Right-click to remove a block.
 - **Fly Up**: Press `Space` to move up.
 - **Fly Down**: Press `Shift` to move down.
+- **Reset world**: Press `R` to clear your placed and removed blocks and reload the default terrain.
+
+## Saving and resetting your world
+
+Only your edits (placed blocks and removed blocks) are stored, as a small JSON object under the `infinite-minecraft-edits-v1` key in `localStorage`. Generated terrain is never stored, which keeps the save tiny. When a chunk is generated or rebuilt, your edits are applied on top of the terrain, so blocks you placed or removed stay that way as you fly around and after you reload the page. `R` clears the saved edits and reloads. If `localStorage` is unavailable (for example in some private windows) the world still works for the current session.
 
 ## Code Overview
 

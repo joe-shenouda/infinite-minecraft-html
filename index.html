@@ -1,7 +1,7 @@
 <html><head><title>Infinite Minecraft-like World</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/PointerLockControls.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/simplex-noise/2.4.0/simplex-noise.min.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/PointerLockControls.js"></script>
+<script src="vendor/simplex-noise.min.js"></script>
 <link rel="icon" href="data:,">
 <style>
   body { margin: 0; overflow: hidden; }
@@ -25,11 +25,25 @@
     transform: translate(-50%, -50%);
     pointer-events: none;
   }
+  #hotbar {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px 14px;
+    background: rgba(0, 0, 0, 0.45);
+    color: white;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    border-radius: 8px;
+    pointer-events: none;
+  }
 </style>
 </head>
 <body>
-<div id="info">Infinite Minecraft-like World<br>WASD to move, Space/Shift to go up/down, Click to place/remove blocks<br>Left click: Place grass, Right click: Remove block</div>
+<div id="info">Infinite Minecraft-like World<br>WASD to move, Space/Shift to go up/down, Click to place/remove blocks<br>Left click: place the selected block (1 Grass, 2 Dirt, 3 Stone, 4 Wood) · Right click: remove · R: reset saved edits</div>
 <div id="crosshair"></div>
+<div id="hotbar">Block: Grass  (1-4 to switch)</div>
 <script>
 let scene, camera, renderer, controls;
 let raycaster;
@@ -41,6 +55,9 @@ let textureLoader, blockTextures;
 let generatedChunks = new Set();
 let chunks = {};
 let renderDistance = 4;
+let selectedBlock = 'grass';
+const STORAGE_KEY = 'infinite-minecraft-edits-v1';
+let edits = { placed: {}, removed: {} };
 
 const simplex = new SimplexNoise();
 
@@ -60,6 +77,25 @@ function init() {
   document.body.appendChild(renderer.domElement);
 
   blockTextures = createTextureAtlas();
+  loadEdits();
+  updateHotbar();
+
+  // Pick an open low spot near the origin and spawn above the surrounding terrain,
+  // looking slightly down, instead of a fixed height that can sit inside a cliff.
+  let spawnX = 5, spawnZ = 5, spawnTop = Infinity;
+  for (let cx = -16; cx <= 16; cx += 2) {
+    for (let cz = -16; cz <= 16; cz += 2) {
+      let nearMax = 0;
+      for (let dx = -4; dx <= 4; dx++) {
+        for (let dz = -4; dz <= 4; dz++) {
+          nearMax = Math.max(nearMax, getNoiseHeight(cx + dx, cz + dz));
+        }
+      }
+      if (nearMax < spawnTop) { spawnTop = nearMax; spawnX = cx; spawnZ = cz; }
+    }
+  }
+  camera.position.set(spawnX, spawnTop + 3, spawnZ);
+  camera.rotation.set(-0.28, 0, 0, 'YXZ');
   generateInitialChunks();
 
   raycaster = new THREE.Raycaster();
@@ -71,6 +107,7 @@ function init() {
   document.addEventListener('mousedown', onDocumentMouseDown, false);
   document.addEventListener('keydown', onKeyDown, false);
   document.addEventListener('keyup', onKeyUp, false);
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
 }
 
 function createTextureAtlas() {
@@ -104,11 +141,78 @@ function createTextureAtlas() {
       ctx.fillRect(3 * tileSize + px, py, 1, 1);
     }
   }
+  // Wood planks (tile 4): brown with darker plank seams
+  const wood = ['#9c6b3f', '#8a5c34', '#a97a4a', '#7c5230'];
+  tile(4, 0, wood);
+  ctx.fillStyle = 'rgba(60, 36, 16, 0.55)';
+  for (let py = 3; py < tileSize; py += 4) ctx.fillRect(4 * tileSize, py, tileSize, 1);
   const tex = new THREE.CanvasTexture(canvas);
   tex.magFilter = THREE.NearestFilter;
   tex.minFilter = THREE.NearestFilter;
   tex.needsUpdate = true;
   return tex;
+}
+
+function loadEdits() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data && typeof data === 'object') {
+      edits.placed = data.placed && typeof data.placed === 'object' ? data.placed : {};
+      edits.removed = data.removed && typeof data.removed === 'object' ? data.removed : {};
+    }
+  } catch (err) {
+    edits = { placed: {}, removed: {} };
+  }
+}
+
+function saveEdits() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(edits));
+  } catch (err) {
+    // Storage can be full or disabled (private mode); the world still works for this session.
+  }
+}
+
+function resetEdits() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (err) {
+    // ignore
+  }
+  location.reload();
+}
+
+function selectBlock(type) {
+  selectedBlock = type;
+  updateHotbar();
+}
+
+function updateHotbar() {
+  const el = document.getElementById('hotbar');
+  if (el) el.textContent = 'Block: ' + selectedBlock.charAt(0).toUpperCase() + selectedBlock.slice(1) + '  (1-4 to switch)';
+}
+
+function applyEditsToChunk(chunkX, chunkZ, maxY) {
+  const x0 = chunkX * chunkSize;
+  const z0 = chunkZ * chunkSize;
+  const inChunk = (key) => {
+    const parts = key.split(',');
+    const x = Number(parts[0]);
+    const z = Number(parts[2]);
+    return x >= x0 && x < x0 + chunkSize && z >= z0 && z < z0 + chunkSize;
+  };
+  for (const key of Object.keys(edits.removed)) {
+    if (inChunk(key)) delete world[key];
+  }
+  for (const key of Object.keys(edits.placed)) {
+    if (!inChunk(key)) continue;
+    world[key] = edits.placed[key];
+    const y = Number(key.split(',')[1]);
+    if (y > maxY) maxY = y;
+  }
+  return Math.min(maxY, chunkHeight - 1);
 }
 
 function setupLights() {
@@ -148,12 +252,14 @@ function generateChunk(chunkX, chunkZ) {
   let positions = [];
   let normals = [];
   let uvs = [];
+  let maxY = 0;
 
   for (let x = 0; x < chunkSize; x++) {
     for (let z = 0; z < chunkSize; z++) {
       let worldX = chunkX * chunkSize + x;
       let worldZ = chunkZ * chunkSize + z;
       let height = Math.floor(getNoiseHeight(worldX, worldZ));
+      if (height > maxY) maxY = height;
       
       for (let y = 0; y <= height && y < chunkHeight; y++) {
         let type = y === height ? 'grass' : (y > height - 4 ? 'dirt' : 'stone');
@@ -164,7 +270,8 @@ function generateChunk(chunkX, chunkZ) {
     }
   }
 
-  updateChunkGeometry(chunkX, chunkZ, positions, normals, uvs);
+  maxY = applyEditsToChunk(chunkX, chunkZ, maxY);
+  updateChunkGeometry(chunkX, chunkZ, positions, normals, uvs, maxY);
 
   const chunkGeometry = new THREE.BufferGeometry();
   chunkGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
@@ -208,10 +315,11 @@ function getNoiseHeight(x, z) {
   return Math.floor(noiseHeight * (chunkHeight - 1)); // Scale to 0-(chunkHeight-1) range
 }
 
-function updateChunkGeometry(chunkX, chunkZ, positions, normals, uvs) {
+function updateChunkGeometry(chunkX, chunkZ, positions, normals, uvs, maxY = chunkHeight - 1) {
+  const topY = Math.min(maxY, chunkHeight - 1);
   for (let x = 0; x < chunkSize; x++) {
     for (let z = 0; z < chunkSize; z++) {
-      for (let y = 0; y < chunkHeight; y++) {
+      for (let y = 0; y <= topY; y++) {
         let worldX = chunkX * chunkSize + x;
         let worldY = y;
         let worldZ = chunkZ * chunkSize + z;
@@ -224,10 +332,20 @@ function updateChunkGeometry(chunkX, chunkZ, positions, normals, uvs) {
   }
 }
 
+function blockUVs(type) {
+  switch (type) {
+    case 'grass': return { top: getUVs(0, 0), side: getUVs(3, 0), bottom: getUVs(2, 0) };
+    case 'dirt': return { top: getUVs(2, 0), side: getUVs(2, 0), bottom: getUVs(2, 0) };
+    case 'wood': return { top: getUVs(4, 0), side: getUVs(4, 0), bottom: getUVs(4, 0) };
+    default: return { top: getUVs(1, 0), side: getUVs(1, 0), bottom: getUVs(1, 0) };
+  }
+}
+
 function addBlockToChunk(x, y, z, type, worldX, worldY, worldZ, positions, normals, uvs) {
-  const topUVs = type === 'grass' ? getUVs(0, 0) : (type === 'dirt' ? getUVs(2, 0) : getUVs(1, 0));
-  const sideUVs = type === 'grass' ? getUVs(3, 0) : (type === 'dirt' ? getUVs(2, 0) : getUVs(1, 0));
-  const bottomUVs = type === 'grass' ? getUVs(2, 0) : (type === 'dirt' ? getUVs(2, 0) : getUVs(1, 0));
+  const uvSet = blockUVs(type);
+  const topUVs = uvSet.top;
+  const sideUVs = uvSet.side;
+  const bottomUVs = uvSet.bottom;
 
   // Top face
   if (!world[`${worldX},${worldY+1},${worldZ}`]) {
@@ -304,8 +422,8 @@ function onDocumentMouseDown(event) {
     const worldY = Math.floor(voxelPosition.y);
     const worldZ = Math.floor(voxelPosition.z);
 
-    if (event.button === 0) { // Left click: place grass block
-      placeBlock(worldX, worldY, worldZ, 'grass');
+    if (event.button === 0) { // Left click: place the selected block
+      placeBlock(worldX, worldY, worldZ, selectedBlock);
     } else if (event.button === 2) { // Right click: remove block
       removeBlock(worldX, worldY, worldZ);
     }
@@ -315,8 +433,12 @@ function onDocumentMouseDown(event) {
 function placeBlock(x, y, z, type) {
   const key = `${x},${y},${z}`;
   if (world[key]) return; // Block already exists
+  if (y < 0 || y >= chunkHeight) return;
 
   world[key] = type;
+  edits.placed[key] = type;
+  delete edits.removed[key];
+  saveEdits();
   updateChunksAroundBlock(x, y, z);
 }
 
@@ -325,6 +447,9 @@ function removeBlock(x, y, z) {
   if (!world[key]) return; // No block to remove
 
   delete world[key];
+  delete edits.placed[key];
+  edits.removed[key] = true;
+  saveEdits();
   updateChunksAroundBlock(x, y, z);
 }
 
@@ -368,6 +493,11 @@ function onKeyDown(event) {
     case 'KeyD': moveState.right = true; break;
     case 'Space': moveState.up = true; break;
     case 'ShiftLeft': moveState.down = true; break;
+    case 'Digit1': selectBlock('grass'); break;
+    case 'Digit2': selectBlock('dirt'); break;
+    case 'Digit3': selectBlock('stone'); break;
+    case 'Digit4': selectBlock('wood'); break;
+    case 'KeyR': resetEdits(); break;
   }
 }
 
