@@ -15,6 +15,8 @@ This project demonstrates an infinite, procedurally generated, Minecraft-like wo
 
 <img src="https://i.postimg.cc/HTZRYYHB/Schermafbeelding-2024-07-01-111824.png" alt="Banner" style="width:100%;">
 
+![Infinite Minecraft-like World screenshot](screenshot.png)
+
 
 ## Demo
 
@@ -32,11 +34,11 @@ Check out the live demo [here](https://joe-shenouda.github.io/infinite-minecraft
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/infinite-minecraft-like-world.git
+   git clone https://github.com/joe-shenouda/infinite-minecraft-html.git
    ```
 2. Navigate to the project directory:
    ```bash
-   cd infinite-minecraft-like-world
+   cd infinite-minecraft-html
    ```
 3. Open `index.html` in your web browser to start the application.
 
