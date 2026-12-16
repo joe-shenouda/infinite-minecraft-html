@@ -49,6 +49,9 @@
     pointer-events: none;
   }
 </style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https:; worker-src 'self' blob:; media-src 'self' blob: https:; font-src 'self' data:; object-src 'none'; base-uri 'self'" />
+<meta name="referrer" content="strict-origin-when-cross-origin" />
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Infinite Minecraft-like World", "applicationCategory": "SecurityApplication", "operatingSystem": "Any (web browser)", "url": "https://joe-shenouda.github.io/infinite-minecraft-html/", "description": "Infinite procedurally generated Minecraft-style world in a single HTML file.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Joe Shenouda", "url": "https://joe-shenouda.github.io/"}}</script>
 </head>
 <body>
 <div id="info">Infinite Minecraft-like World<br>WASD to move, Space/Shift to go up/down, Click to place/remove blocks<br>Left click: place the selected block (1 Grass, 2 Dirt, 3 Stone, 4 Wood) · Right click: remove · R: reset saved edits</div>
@@ -575,4 +578,5 @@ function animate() {
 
 init();
 animate();
-</script></body></html>
+</script><a href="https://joe-shenouda.github.io/" target="_blank" rel="noopener noreferrer" style="position:fixed;left:10px;bottom:8px;z-index:9999;font:600 12px system-ui,sans-serif;color:#e0f2fe;background:rgba(15,23,42,.75);padding:5px 10px;border-radius:999px;text-decoration:none">More tools by Joe Shenouda</a>
+</body></html>
