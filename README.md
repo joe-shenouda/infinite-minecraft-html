@@ -1,5 +1,7 @@
 # Infinite Minecraft-like World
 
+[![Live demo](https://img.shields.io/badge/Live%20demo-online-2ea44f?style=flat-square)](https://joe-shenouda.github.io/infinite-minecraft-html/)
+
 This project demonstrates an infinite, procedurally generated, Minecraft-like world using **Three.js** and **Simplex Noise**. The world features blocks of grass, dirt, and stone, with adjustable terrain height and rendering distance.
 
 ## Table of Contents
