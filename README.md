@@ -94,6 +94,13 @@ The `animate()` function continuously updates the scene, checks player movement,
 - **Terrain Height**: Modify the `chunkHeight` variable to change the maximum height of the terrain.
 - **Movement Speed**: Change the `moveSpeed` variable to adjust how fast the player moves.
 
+## Roadmap
+
+- **More blocks and a recipe bar:** expand beyond grass, dirt, stone and wood with simple crafting.
+- **Biomes and caves:** add simplex-noise biomes (desert, snow, forest) and carved cave layers while keeping chunk meshing bounded.
+- **Day/night and lighting:** a moving sun, simple shadows and a fog toggle for performance tuning.
+- **Shareable seeds:** encode the world seed and edits in the URL so a world can be shared and replayed.
+
 ## Contributing
 
 Contributions are welcome! Please fork the repository and submit a pull request with your changes. Ensure that your code follows the existing style and include tests where applicable.
