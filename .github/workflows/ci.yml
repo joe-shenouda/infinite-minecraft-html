@@ -1,0 +1,44 @@
+name: CI — Static World Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Validate static world page
+        run: |
+          python3 - <<'PY'
+          import re
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+          root = Path(".")
+          required = ["index.html", "vendor/three.min.js", "vendor/simplex-noise.min.js", "vendor/PointerLockControls.js"]
+          missing = [f for f in required if not (root / f).exists()]
+          assert not missing, "missing files: " + ", ".join(missing)
+          skip = ("http://", "https://", "//", "#", "mailto:", "data:", "javascript:", "tel:", "about:")
+          text = (root / "index.html").read_text(encoding="utf-8")
+          refs = re.findall(r'(?:src|href)="([^"]+)"', text) + re.findall(r"(?:src|href)='([^']+)'", text)
+          for ref in refs:
+              if not ref.strip() or ref.strip().lower().startswith(skip):
+                  continue
+              target = ref.split("#")[0].split("?")[0]
+              if target and not (root / target.lstrip("/")).resolve().exists():
+                  missing.append(ref)
+          assert not missing, "unresolved references or missing files: " + ", ".join(missing[:10])
+          ET.parse("sitemap.xml")
+          print("static world OK: index.html, vendor files and sitemap valid")
+          PY
+
