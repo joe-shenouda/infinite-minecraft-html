@@ -1,5 +1,8 @@
 # Infinite Minecraft-like World
 
+Project page: [www.shenouda.nl/infinite-minecraft-html](https://www.shenouda.nl/infinite-minecraft-html/).
+
+
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/joe-shenouda/infinite-minecraft-html/badge)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/infinite-minecraft-html)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
