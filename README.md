@@ -8,6 +8,10 @@ Project page: [www.shenouda.nl/infinite-minecraft-html](https://www.shenouda.nl/
 
 An infinite, procedurally generated **Minecraft-style 3D voxel sandbox** in a **single offline HTML file** built with Three.js and Simplex Noise — featuring multi-biome terrain, oceans, 3D trees, carved caves, baked ambient occlusion, dynamic sunrise/sunset sky, walking/swimming/flying physics, procedural WebAudio sound effects, and shareable world seeds.
 
+![Infinite Minecraft-like World screenshot: a snowy mountain, trees and terraced terrain with the block hotbar](screenshot.png)
+
+![Infinite Minecraft-like World demo: start menu, flying over a mountain at day, sunset and starry night, then the world menu](demo.gif)
+
 ## Demo
 
 Play the live demo in your browser: [joe-shenouda.github.io/infinite-minecraft-html](https://joe-shenouda.github.io/infinite-minecraft-html/)
