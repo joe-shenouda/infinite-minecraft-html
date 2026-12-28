@@ -1,5 +1,7 @@
 # Infinite Minecraft-like World
 
+**Windows desktop app:** download the desktop build from the [latest release](https://github.com/joe-shenouda/infinite-minecraft-html/releases/latest) (Infinite-Minecraft-Setup-1.2.0.exe installer, plus a portable Infinite-Minecraft.exe). It wraps the same app in a native Tauri window using WebView2. Builds are unsigned while code-signing certificate secrets are not configured, so Windows SmartScreen may show an "Unknown publisher" warning; verify the SHA-256 against SHA256SUMS-desktop.txt.
+
 Project page: [www.shenouda.nl/infinite-minecraft-html](https://www.shenouda.nl/infinite-minecraft-html/).
 
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/joe-shenouda/joe-shenouda/main/assets/badges/scorecard-infinite-minecraft-html.svg)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/infinite-minecraft-html)
