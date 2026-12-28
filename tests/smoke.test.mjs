@@ -95,6 +95,15 @@ test('inline world script compiles cleanly and exposes HUD, menu, seed, and hotb
     'id="export-world-btn"',
     'id="import-world-btn"',
     'id="hotbar"',
+    'id="touch-ui"',
+    'id="touch-stick"',
+    'id="touch-mine"',
+    'id="touch-place"',
+    'id="touch-jump"',
+    'id="touch-fly"',
+    'id="touch-menu-btn"',
+    'detectTouchDevice()',
+    'touchMode',
     "params.get('seed')",
     'infinite-minecraft-edits-v2:'
   ]) {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Infinite Minecraft-like World — 3D Voxel Sandbox</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="description" content="An infinite procedurally generated Minecraft-style 3D voxel world in a single offline HTML file with biomes, trees, water, caves, ambient occlusion, day/night cycle, and saveable builds.">
 <link rel="canonical" href="https://www.shenouda.nl/infinite-minecraft-html/play/" />
 <meta property="og:type" content="website" />
@@ -305,6 +305,79 @@
     .hotbar-slot { width: 34px; height: 34px; }
     .hotbar-slot img { width: 22px; height: 22px; }
   }
+
+  /* ---------- Mobile / touch controls ---------- */
+  html, body { overscroll-behavior: none; -webkit-touch-callout: none; }
+  canvas { touch-action: none; }
+  #touch-ui { display: none; position: fixed; inset: 0; z-index: 22; pointer-events: none; }
+  body.touch-mode #touch-ui { display: block; }
+  #touch-menu-btn { display: none; }
+  body.touch-mode #touch-menu-btn { display: inline-block; }
+  #touch-stick {
+    position: absolute; left: max(16px, env(safe-area-inset-left, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    width: 128px; height: 128px; border-radius: 50%;
+    background: radial-gradient(circle at 50% 50%, rgba(56,189,248,.16), rgba(10,15,28,.42));
+    border: 2px solid rgba(255,255,255,.28); backdrop-filter: blur(6px);
+    pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent;
+  }
+  #touch-stick::after {
+    content: "MOVE"; position: absolute; left: 50%; bottom: -19px; transform: translateX(-50%);
+    font-size: 9px; letter-spacing: .12em; color: rgba(226,232,240,.78); font-weight: 700;
+  }
+  #touch-stick-knob {
+    position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px;
+    border-radius: 50%; background: rgba(56,189,248,.52); border: 2px solid rgba(255,255,255,.78);
+    box-shadow: 0 4px 14px rgba(0,0,0,.4); transform: translate(0px, 0px); pointer-events: none;
+  }
+  #touch-buttons {
+    position: absolute; right: max(14px, env(safe-area-inset-right, 0px));
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+    display: grid; grid-template-columns: repeat(2, 62px); gap: 8px;
+    pointer-events: auto; touch-action: none;
+  }
+  #touch-buttons button {
+    width: 62px; height: 62px; padding: 0; border-radius: 50%;
+    border: 2px solid rgba(255,255,255,.34); background: rgba(10,15,28,.62);
+    color: #f8fafc; font-family: inherit; font-size: 12px; font-weight: 800;
+    letter-spacing: .02em; backdrop-filter: blur(6px); touch-action: none;
+    -webkit-tap-highlight-color: transparent; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.1;
+  }
+  #touch-buttons button:active, #touch-buttons button.pressed { background: rgba(56,189,248,.42); transform: scale(.95); }
+  #touch-buttons button[hidden] { display: none; }
+  #touch-mine { border-color: rgba(248,113,113,.62); }
+  #touch-place { border-color: rgba(74,222,128,.62); }
+  #touch-jump { border-color: rgba(56,189,248,.68); }
+  #touch-fly { font-size: 11px; }
+  #touch-down { border-color: rgba(167,139,250,.68); }
+  .touch-help { display: none; }
+  body.touch-capable .touch-help { display: grid; }
+  body.touch-capable .controls-list.keys-only { display: none; }
+  body.touch-mode .hotbar-slot { width: 38px; height: 38px; }
+  body.touch-mode .hotbar-slot img { width: 26px; height: 26px; }
+  body.touch-mode #more-tools-link { display: none; }
+  @media (max-width: 640px) {
+    body.touch-mode #hotbar { bottom: calc(226px + env(safe-area-inset-bottom, 0px)); gap: 3px; padding: 4px; }
+    body.touch-mode .hotbar-slot { width: 30px; height: 30px; border-width: 1.5px; border-radius: 6px; }
+    body.touch-mode .hotbar-slot img { width: 20px; height: 20px; }
+    body.touch-mode .hotbar-slot .slot-num { display: none; }
+    body.touch-mode .hotbar-slot.active { transform: translateY(-1px); }
+    body.touch-capable #debug-hud { display: none; }
+    body.touch-capable #world-hud { flex-wrap: wrap; justify-content: flex-end; max-width: 58vw; gap: 4px; padding: 4px 6px; font-size: 10px; }
+    body.touch-capable #world-hud button { padding: 4px 6px; font-size: 10px; }
+    body.touch-capable #seed-label { display: none; }
+    #touch-stick { width: 112px; height: 112px; }
+    #touch-stick-knob { width: 48px; height: 48px; margin: -24px 0 0 -24px; }
+    #touch-buttons { grid-template-columns: repeat(2, 56px); gap: 7px; }
+    #touch-buttons button { width: 56px; height: 56px; font-size: 11px; }
+    body.touch-capable .menu-card { padding: 18px 16px; }
+    body.touch-capable .menu-title { font-size: 22px; }
+  }
+  @media (max-height: 430px) {
+    body.touch-mode #hotbar { bottom: 10px; }
+    body.touch-capable #debug-hud { font-size: 10px; padding: 4px 7px; }
+  }
 </style>
 </head>
 <body>
@@ -322,10 +395,24 @@
   <button type="button" id="time-cycle-btn" title="Cycle time of day (T)">Day/Night</button>
   <button type="button" id="new-seed-btn" title="Generate a fresh random world seed">New Seed</button>
   <button type="button" id="reset-world-btn" title="Clear saved block edits for this seed">Reset World</button>
+  <button type="button" id="touch-menu-btn" title="Open pause menu">Menu</button>
 </div>
 
 <div id="block-toast">Grass</div>
 <div id="hotbar" role="toolbar" aria-label="Block hotbar"></div>
+
+<div id="touch-ui" aria-label="Touch controls">
+  <div id="touch-stick" role="group" aria-label="Movement joystick">
+    <div id="touch-stick-knob"></div>
+  </div>
+  <div id="touch-buttons">
+    <button type="button" id="touch-mine" title="Mine the aimed block">Mine</button>
+    <button type="button" id="touch-place" title="Place the selected block">Place</button>
+    <button type="button" id="touch-jump" title="Jump or hold to fly up">Jump</button>
+    <button type="button" id="touch-fly" title="Toggle walk / fly">Fly</button>
+    <button type="button" id="touch-down" title="Fly down" hidden>Down</button>
+  </div>
+</div>
 
 <div id="overlay" role="dialog" aria-modal="true" aria-label="World menu">
   <div class="menu-card">
@@ -376,13 +463,19 @@
       </div>
     </div>
 
-    <div class="controls-list">
+    <div class="controls-list keys-only">
       <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move · <kbd>Space</kbd> Jump / Fly up</div>
       <div><kbd>F</kbd> or 2×<kbd>Space</kbd> Toggle Walk / Fly</div>
       <div><kbd>Left Click</kbd> Mine · <kbd>Right Click</kbd> Place</div>
       <div><kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> or <kbd>Wheel</kbd> Select block</div>
       <div><kbd>Q</kbd> / Middle Click Pick aimed block</div>
       <div><kbd>T</kbd> Time · <kbd>M</kbd> Mute · <kbd>H</kbd> HUD · <kbd>Esc</kbd> Menu</div>
+    </div>
+    <div class="controls-list touch-help">
+      <div><strong>Left stick</strong> to move · <strong>Drag</strong> the view to look</div>
+      <div><strong>Jump</strong> hold to jump or fly up · <strong>Fly</strong> toggles walk / fly</div>
+      <div><strong>Mine</strong> breaks the aimed block · <strong>Place</strong> builds the selected block</div>
+      <div><strong>Hotbar</strong> tap a block to select · <strong>Menu</strong> pauses the game</div>
     </div>
   </div>
 </div>
@@ -550,13 +643,23 @@ const terrainNoise = new SimplexNoise(createSeededRandom(WORLD_SEED + ':terrain'
 const biomeNoise = new SimplexNoise(createSeededRandom(WORLD_SEED + ':biome'));
 const detailNoise = new SimplexNoise(createSeededRandom(WORLD_SEED + ':detail'));
 
-let renderDistance = 4;
+function detectTouchDevice() {
+  try {
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) return true;
+    if (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0 && !(window.matchMedia && window.matchMedia('(pointer: fine)').matches)) return true;
+    if ('ontouchstart' in window && typeof window.innerWidth === 'number' && Math.min(window.innerWidth, window.innerHeight) <= 900) return true;
+  } catch (e) { /* ignore */ }
+  return false;
+}
+const IS_TOUCH = detectTouchDevice();
+let renderDistance = IS_TOUCH ? 3 : 4;
 let selectedSlot = 0;
 let edits = { placed: {}, removed: {} };
 let soundEnabled = true;
 let autoDayCycle = true;
 let timeOfDay = 0.41; // Crisp sunlit morning on spawn
 let flyMode = false;
+let touchMode = false;
 let lastSpaceTap = 0;
 
 // Three.js scene state
@@ -1726,6 +1829,31 @@ function init() {
   wireUI();
 }
 
+function mineTargetBlock() {
+  const hit = raycastVoxel(7);
+  if (!hit) return;
+  if (setWorldBlock(hit.x, hit.y, hit.z, BLOCK_AIR)) playSfx('break');
+}
+
+function placeSelectedBlock() {
+  const hit = raycastVoxel(7);
+  if (!hit) return;
+  if (hit.nx === 0 && hit.ny === 0 && hit.nz === 0) return;
+  const px = hit.x + hit.nx;
+  const py = hit.y + hit.ny;
+  const pz = hit.z + hit.nz;
+  if (!overlapsPlayer(px, py, pz)) {
+    if (setWorldBlock(px, py, pz, HOTBAR_BLOCKS[selectedSlot])) playSfx('place');
+  }
+}
+
+function pickTargetBlock() {
+  const hit = raycastVoxel(7);
+  if (!hit) return;
+  const slotIdx = HOTBAR_BLOCKS.indexOf(hit.id);
+  if (slotIdx !== -1) selectSlot(slotIdx);
+}
+
 function wireUI() {
   const overlay = document.getElementById('overlay');
   const seedLabel = document.getElementById('seed-label');
@@ -1733,12 +1861,21 @@ function wireUI() {
   if (seedLabel) seedLabel.textContent = 'Seed: ' + WORLD_SEED;
   if (seedInput) seedInput.value = WORLD_SEED;
 
+  if (IS_TOUCH) {
+    document.body.classList.add('touch-capable');
+    const rdInit = document.getElementById('render-dist-select');
+    if (rdInit) rdInit.value = String(renderDistance);
+    const playBtnInit = document.getElementById('play-btn');
+    if (playBtnInit) playBtnInit.textContent = 'Tap to Play / Resume';
+  }
+
   controls.addEventListener('lock', () => overlay.classList.add('hidden'));
   controls.addEventListener('unlock', () => overlay.classList.remove('hidden'));
 
   document.getElementById('play-btn').addEventListener('click', (e) => {
     e.stopPropagation();
-    controls.lock();
+    if (IS_TOUCH) startTouchMode();
+    else controls.lock();
   });
 
   document.getElementById('apply-seed-btn').addEventListener('click', () => {
@@ -1832,6 +1969,164 @@ function wireUI() {
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  const touchStick = document.getElementById('touch-stick');
+  const touchKnob = document.getElementById('touch-stick-knob');
+  const touchFlyBtn = document.getElementById('touch-fly');
+  const touchDownBtn = document.getElementById('touch-down');
+  const touchMenuBtn = document.getElementById('touch-menu-btn');
+  const touchEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  let stickPointer = null;
+  let lookPointer = null;
+  let lookLastX = 0;
+  let lookLastY = 0;
+
+  function updateTouchFlyUi() {
+    if (touchFlyBtn) touchFlyBtn.textContent = flyMode ? 'Fly: ON' : 'Fly';
+    if (touchDownBtn) touchDownBtn.hidden = !flyMode;
+    if (!flyMode) moveState.down = false;
+  }
+  function releaseStick() {
+    stickPointer = null;
+    if (touchKnob) touchKnob.style.transform = 'translate(0px, 0px)';
+    moveState.forward = moveState.backward = moveState.left = moveState.right = false;
+  }
+  function moveStickFromEvent(ev) {
+    if (!touchStick) return;
+    const r = touchStick.getBoundingClientRect();
+    const cx = r.left + r.width / 2;
+    const cy = r.top + r.height / 2;
+    let dx = ev.clientX - cx;
+    let dy = ev.clientY - cy;
+    const max = r.width * 0.32;
+    const len = Math.hypot(dx, dy);
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    if (touchKnob) touchKnob.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)';
+    const nx = dx / max;
+    const ny = dy / max;
+    const dead = 0.22;
+    moveState.left = nx < -dead;
+    moveState.right = nx > dead;
+    moveState.forward = ny < -dead;
+    moveState.backward = ny > dead;
+  }
+  function releaseTouchInputs() {
+    releaseStick();
+    lookPointer = null;
+    moveState.up = false;
+    moveState.down = false;
+    moveState.forward = moveState.backward = moveState.left = moveState.right = false;
+    if (touchKnob) touchKnob.style.transform = 'translate(0px, 0px)';
+  }
+  function startTouchMode() {
+    releaseTouchInputs();
+    touchMode = true;
+    document.body.classList.add('touch-mode');
+    overlay.classList.add('hidden');
+    updateTouchFlyUi();
+    enqueueNeededChunks();
+  }
+  function openTouchMenu() {
+    touchMode = false;
+    document.body.classList.remove('touch-mode');
+    overlay.classList.remove('hidden');
+    releaseTouchInputs();
+  }
+  if (touchMenuBtn) {
+    touchMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openTouchMenu();
+    });
+  }
+  if (touchStick) {
+    touchStick.addEventListener('pointerdown', (e) => {
+      if (!touchMode) return;
+      e.preventDefault();
+      e.stopPropagation();
+      stickPointer = e.pointerId;
+      try { touchStick.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      moveStickFromEvent(e);
+    });
+    touchStick.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== stickPointer) return;
+      e.preventDefault();
+      moveStickFromEvent(e);
+    });
+    const endStick = (e) => {
+      if (stickPointer !== null && e.pointerId === stickPointer) releaseStick();
+    };
+    touchStick.addEventListener('pointerup', endStick);
+    touchStick.addEventListener('pointercancel', endStick);
+    touchStick.addEventListener('lostpointercapture', endStick);
+  }
+  function bindPressButton(id, onDown, onUp) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let activePointer = null;
+    el.addEventListener('pointerdown', (e) => {
+      if (!touchMode) return;
+      e.preventDefault();
+      e.stopPropagation();
+      activePointer = e.pointerId;
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      el.classList.add('pressed');
+      onDown();
+    });
+    const end = (e) => {
+      if (activePointer === null || e.pointerId !== activePointer) return;
+      activePointer = null;
+      el.classList.remove('pressed');
+      if (onUp) onUp();
+    };
+    el.addEventListener('pointerup', end);
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
+  }
+  bindPressButton('touch-mine', () => mineTargetBlock());
+  bindPressButton('touch-place', () => placeSelectedBlock());
+  bindPressButton('touch-jump', () => { moveState.up = true; }, () => { moveState.up = false; });
+  bindPressButton('touch-down', () => { if (flyMode) moveState.down = true; }, () => { moveState.down = false; });
+  if (touchFlyBtn) {
+    touchFlyBtn.addEventListener('pointerdown', (e) => {
+      if (!touchMode) return;
+      e.preventDefault();
+      e.stopPropagation();
+      flyMode = !flyMode;
+      updateTouchFlyUi();
+    });
+  }
+  const touchCanvas = renderer ? renderer.domElement : null;
+  if (touchCanvas) {
+    touchCanvas.addEventListener('pointerdown', (e) => {
+      if (!touchMode || e.pointerType === 'mouse') return;
+      if (lookPointer !== null) return;
+      e.preventDefault();
+      lookPointer = e.pointerId;
+      lookLastX = e.clientX;
+      lookLastY = e.clientY;
+      try { touchCanvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    });
+    touchCanvas.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== lookPointer) return;
+      e.preventDefault();
+      const dx = e.clientX - lookLastX;
+      const dy = e.clientY - lookLastY;
+      lookLastX = e.clientX;
+      lookLastY = e.clientY;
+      touchEuler.setFromQuaternion(camera.quaternion);
+      touchEuler.y -= dx * 0.0045;
+      touchEuler.x -= dy * 0.0045;
+      touchEuler.x = Math.max(-1.45, Math.min(1.45, touchEuler.x));
+      camera.quaternion.setFromEuler(touchEuler);
+    });
+    const endLook = (e) => {
+      if (e.pointerId === lookPointer) lookPointer = null;
+    };
+    touchCanvas.addEventListener('pointerup', endLook);
+    touchCanvas.addEventListener('pointercancel', endLook);
+    touchCanvas.addEventListener('lostpointercapture', endLook);
+  }
+  if (IS_TOUCH) updateTouchFlyUi();
+
   document.addEventListener('contextmenu', (e) => e.preventDefault());
 
   document.addEventListener('wheel', (e) => {
@@ -1841,25 +2136,12 @@ function wireUI() {
 
   document.addEventListener('mousedown', (event) => {
     if (!controls.isLocked) return;
-    const hit = raycastVoxel(7);
-    if (!hit) return;
-
     if (event.button === 0) {
-      // Left click: Mine / Break block
-      if (setWorldBlock(hit.x, hit.y, hit.z, BLOCK_AIR)) playSfx('break');
+      mineTargetBlock();
     } else if (event.button === 2) {
-      // Right click: Place selected block
-      if (hit.nx === 0 && hit.ny === 0 && hit.nz === 0) return;
-      const px = hit.x + hit.nx;
-      const py = hit.y + hit.ny;
-      const pz = hit.z + hit.nz;
-      if (!overlapsPlayer(px, py, pz)) {
-        if (setWorldBlock(px, py, pz, HOTBAR_BLOCKS[selectedSlot])) playSfx('place');
-      }
+      placeSelectedBlock();
     } else if (event.button === 1) {
-      // Middle click: Pick aimed block
-      const slotIdx = HOTBAR_BLOCKS.indexOf(hit.id);
-      if (slotIdx !== -1) selectSlot(slotIdx);
+      pickTargetBlock();
     }
   });
 
@@ -1876,6 +2158,7 @@ function wireUI() {
         const now = performance.now();
         if (!event.repeat && now - lastSpaceTap < 280) {
           flyMode = !flyMode;
+          updateTouchFlyUi();
           lastSpaceTap = 0;
         } else if (!event.repeat) {
           lastSpaceTap = now;
@@ -1885,7 +2168,7 @@ function wireUI() {
       }
       case 'ShiftLeft':
       case 'ShiftRight': moveState.down = true; break;
-      case 'KeyF': flyMode = !flyMode; break;
+      case 'KeyF': flyMode = !flyMode; updateTouchFlyUi(); break;
       case 'KeyT': timeOfDay = (timeOfDay + 0.25) % 1.0; break;
       case 'KeyM':
         soundEnabled = !soundEnabled;
@@ -1937,7 +2220,7 @@ function animate() {
   const dt = (now - lastTime) / 1000;
   lastTime = now;
 
-  if (controls.isLocked) {
+  if (controls.isLocked || touchMode) {
     updatePlayer(dt);
     currentHit = raycastVoxel(7);
     if (currentHit) {
@@ -1980,6 +2263,6 @@ function animate() {
 init();
 animate();
 </script>
-<a href="https://www.shenouda.nl/" target="_blank" rel="noopener noreferrer" style="position:fixed;left:10px;bottom:8px;z-index:18;font:600 11px system-ui,sans-serif;color:#e0f2fe;background:rgba(15,23,42,.72);padding:4px 9px;border-radius:999px;text-decoration:none">More tools by Joe Shenouda</a>
+<a id="more-tools-link" href="https://www.shenouda.nl/" target="_blank" rel="noopener noreferrer" style="position:fixed;left:10px;bottom:8px;z-index:18;font:600 11px system-ui,sans-serif;color:#e0f2fe;background:rgba(15,23,42,.72);padding:4px 9px;border-radius:999px;text-decoration:none">More tools by Joe Shenouda</a>
 </body>
 </html>
