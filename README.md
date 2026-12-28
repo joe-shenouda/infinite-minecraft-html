@@ -4,7 +4,7 @@ Project page: [www.shenouda.nl/infinite-minecraft-html](https://www.shenouda.nl/
 
 [![OpenSSF Scorecard](https://raw.githubusercontent.com/joe-shenouda/joe-shenouda/main/assets/badges/scorecard-infinite-minecraft-html.svg)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/infinite-minecraft-html)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Live demo](https://img.shields.io/badge/Live%20demo-online-2ea44f?style=flat-square)](https://joe-shenouda.github.io/infinite-minecraft-html/)
+[![Live demo](https://img.shields.io/badge/Live%20demo-online-2ea44f?style=flat-square)](https://www.shenouda.nl/infinite-minecraft-html/play/)
 
 An infinite, procedurally generated **Minecraft-style 3D voxel sandbox** in a **single offline HTML file** built with Three.js and Simplex Noise — featuring multi-biome terrain, oceans, 3D trees, carved caves, baked ambient occlusion, dynamic sunrise/sunset sky, walking/swimming/flying physics, procedural WebAudio sound effects, and shareable world seeds.
 
@@ -14,7 +14,7 @@ An infinite, procedurally generated **Minecraft-style 3D voxel sandbox** in a **
 
 ## Demo
 
-Play the live demo in your browser: [joe-shenouda.github.io/infinite-minecraft-html](https://joe-shenouda.github.io/infinite-minecraft-html/)
+Play the live demo in your browser: [joe-shenouda.github.io/infinite-minecraft-html](https://www.shenouda.nl/infinite-minecraft-html/play/)
 
 ## Features
 
