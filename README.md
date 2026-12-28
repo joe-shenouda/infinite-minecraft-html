@@ -27,6 +27,7 @@ Play the live demo in your browser: [www.shenouda.nl/infinite-minecraft-html/pla
 - **Shareable Seeds & Save/Export Builds:** Reproducible `?seed=` URLs, seed-scoped `localStorage` persistence, and 1-click **Export / Import World JSON** to share creations.
 - **100% Offline & Zero Build Step:** Three.js r128, `PointerLockControls`, and `simplex-noise` are vendored under `vendor/` — double-click `index.html` or serve statically with zero CDN calls.
 
+- **Mobile / Touch Controls:** On phones and tablets a touch-only layer appears automatically: an on-screen movement joystick, drag-to-look camera, **Mine / Place / Jump / Fly** buttons, the tappable hotbar and a **Menu** button to pause. Touch devices also default to a 3-chunk render distance for smoother framerates.
 ## Installation
 
 ```bash
@@ -53,6 +54,21 @@ python3 -m http.server 8080
 | `H` | Toggle coordinates / biome / FPS HUD |
 | `R` | Reset saved edits for current seed |
 | `Esc` | Open / close World Menu (Seed, Render Distance, Export/Import JSON) |
+
+### Touch controls (phones and tablets)
+
+On a touch device the overlay shows a single **Tap to Play / Resume** button and switches to the on-screen control layer automatically (portrait and landscape):
+
+| Touch input | Action |
+|---|---|
+| Left joystick | Move forward / back / strafe (walk or fly) |
+| Drag on the view | Look around (yaw and pitch) |
+| **Jump** (hold) | Jump in Walk mode, swim up in water, or fly up in Fly mode |
+| **Fly** | Toggle Walk / Fly mode; **Down** appears while flying |
+| **Mine** | Break the block at the crosshair |
+| **Place** | Build the selected block next to the crosshair |
+| Tappable hotbar | Select the block to place |
+| **Menu** | Pause and reopen the world menu (seed, render distance, export/import) |
 
 ## Tests
 
