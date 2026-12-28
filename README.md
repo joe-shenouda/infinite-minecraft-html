@@ -14,7 +14,7 @@ An infinite, procedurally generated **Minecraft-style 3D voxel sandbox** in a **
 
 ## Demo
 
-Play the live demo in your browser: [joe-shenouda.github.io/infinite-minecraft-html](https://www.shenouda.nl/infinite-minecraft-html/play/)
+Play the live demo in your browser: [www.shenouda.nl/infinite-minecraft-html/play](https://www.shenouda.nl/infinite-minecraft-html/play/)
 
 ## Features
 
