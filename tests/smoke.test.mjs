@@ -11,7 +11,7 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8')
 function extractWorldScript() {
   const html = read('index.html')
   const scripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)]
-    .filter((m) => !/application\/ld\+json/i.test(m[0]))
+    .filter((m) => !/application\/ld\+json/i.test(m[0]) && !/G-DYDFW7EL6L/.test(m[0]))
     .map((m) => m[1])
   assert.equal(scripts.length, 1, 'Expected exactly one inline world script')
   return scripts[0]
@@ -68,18 +68,21 @@ function loadPureEngine() {
   return Object.assign(sandbox, bindings)
 }
 
-test('index.html loads only local vendored scripts (zero external CDN scripts)', () => {
+test('index.html loads local vendored scripts plus only the GA4 tag', () => {
   const html = read('index.html')
+  const ga = 'https://www.googletagmanager.com/gtag/js?id=G-DYDFW7EL6L'
   const scriptSrcs = [...html.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map((m) => m[1])
-  assert.deepEqual(scriptSrcs, [
+  const external = scriptSrcs.filter((src) => /^https?:\/\//i.test(src))
+  const local = scriptSrcs.filter((src) => !/^https?:\/\//i.test(src))
+  assert.deepEqual(external, [ga], 'only the GA4 script may be external')
+  assert.deepEqual(local, [
     'vendor/three.min.js',
     'vendor/PointerLockControls.js',
     'vendor/simplex-noise.min.js',
   ])
-  for (const rel of scriptSrcs) {
+  for (const rel of local) {
     assert.ok(fs.existsSync(path.join(root, rel)), `Missing vendor script: ${rel}`)
   }
-  assert.equal(/<script[^>]+src=["']https?:\/\//i.test(html), false, 'external CDN script detected')
 })
 
 test('inline world script compiles cleanly and exposes HUD, menu, seed, and hotbar controls', () => {
